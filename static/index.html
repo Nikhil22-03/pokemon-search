@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pokemon image search</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <h1>Pokemon image search</h1>
+    <p>Describe a Pokemon in plain words. The dataset has no labels; a vision-language model (SigLIP 2) matches your words to the pictures.</p>
+    <form id="search-form">
+      <input id="query" type="search" placeholder="a round yellow pokemon" autocomplete="off" autofocus>
+      <button type="submit">Search</button>
+    </form>
+    <div id="examples">
+      Try:
+      <button type="button">a round yellow pokemon</button>
+      <button type="button">a blue turtle with cannons</button>
+      <button type="button">an orange dragon with a flame on its tail</button>
+      <button type="button">a pink balloon that sings</button>
+      <button type="button">a purple ghost with a big grin</button>
+    </div>
+  </header>
+
+  <main>
+    <p id="status"></p>
+    <div id="results"></div>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

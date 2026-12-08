@@ -1,0 +1,38 @@
+body {
+  margin: 0;
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: #222;
+  background: #fafafa;
+}
+
+header {
+  padding: 28px 24px 20px;
+  background: #fff;
+  border-bottom: 1px solid #e5e5e5;
+  text-align: center;
+}
+h1 { margin: 0; font-size: 24px; }
+header p { margin: 4px 0 16px; color: #666; }
+
+form { display: flex; gap: 8px; max-width: 640px; margin: 0 auto; }
+#query { flex: 1; padding: 10px 14px; font-size: 16px; border: 1px solid #ccc; border-radius: 6px; }
+form button { padding: 0 20px; font-size: 15px; border: 0; border-radius: 6px; background: #e3350d; color: #fff; cursor: pointer; }
+
+#examples { margin-top: 12px; font-size: 13px; color: #666; }
+#examples button {
+  margin: 3px 2px; padding: 3px 10px; font-size: 13px;
+  border: 1px solid #ddd; border-radius: 12px; background: #f5f5f5; cursor: pointer;
+}
+#examples button:hover { background: #eee; }
+
+main { max-width: 1200px; margin: 0 auto; padding: 16px 24px 40px; }
+#status { color: #666; font-size: 14px; min-height: 21px; }
+
+#results { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px; }
+.card { margin: 0; padding: 10px; background: #fff; border: 1px solid #e5e5e5; border-radius: 8px; cursor: pointer; }
+.card:hover { border-color: #e3350d; }
+.card img { display: block; width: 100%; aspect-ratio: 1; object-fit: contain; image-rendering: auto; }
+figcaption { display: flex; flex-direction: column; margin-top: 6px; font-size: 13px; }
+.guess { font-weight: 600; }
+.guess.unsure { font-weight: normal; color: #999; }
+.score { color: #888; font-size: 12px; }
