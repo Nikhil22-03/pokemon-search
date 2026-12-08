@@ -1,8 +1,9 @@
 """The searchable index.
 
-For every image: its CLIP vector and the id of the Pokemon it most likely
-shows. For every Pokemon name: a CLIP text vector. All vectors have length 1,
-so a dot product between any two of them is their cosine similarity.
+For every image: its CLIP vector and the Pokemon it most likely shows (the
+top few guesses, best first). For every Pokemon name: a CLIP text vector.
+All vectors have length 1, so a dot product between any two of them is their
+cosine similarity.
 """
 import json
 
@@ -15,8 +16,8 @@ class ImageIndex:
         self.vectors = vectors  # (n_images, dim)
         self.names = names  # Pokemon names, row j of `name_vectors` is names[j]
         self.name_vectors = name_vectors  # (n_names, dim)
-        self.guesses = np.asarray(guesses)  # per image: index into names
-        self.confidence = np.asarray(confidence)  # per image: probability of that guess
+        self.guesses = np.asarray(guesses)  # (n_images, top): indices into names, best first
+        self.confidence = np.asarray(confidence)  # (n_images, top): probability of each guess
 
     def top(self, scores, k):
         """The k images with the highest scores, best first."""
@@ -29,7 +30,8 @@ class ImageIndex:
         return [(i, s) for i, s in hits if i != image_id][:k]
 
     def guess(self, image_id):
-        return self.names[self.guesses[image_id]], float(self.confidence[image_id])
+        """The most likely name for an image and its probability."""
+        return self.names[self.guesses[image_id][0]], float(self.confidence[image_id][0])
 
     def save(self, folder):
         folder.mkdir(parents=True, exist_ok=True)
@@ -40,7 +42,8 @@ class ImageIndex:
             "files": self.files,
             "names": self.names,
             "guesses": self.guesses.tolist(),
-            "confidence": np.round(self.confidence, 3).tolist(),
+            # float64 first, or the rounded float32 values print as 0.9366999864578247
+            "confidence": np.round(self.confidence.astype(np.float64), 4).tolist(),
         }
         (folder / "meta.json").write_text(json.dumps(meta), encoding="utf-8")
 

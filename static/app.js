@@ -9,7 +9,13 @@ const UNSURE_BELOW = 0.3;
 async function runSearch(url, label) {
   statusLine.textContent = "Searching...";
   const started = performance.now();
-  const response = await fetch(url);
+  let response;
+  try {
+    response = await fetch(url);
+  } catch {
+    statusLine.textContent = "Could not reach the server, is app.py running?";
+    return;
+  }
   if (!response.ok) {
     statusLine.textContent = "Something went wrong (" + response.status + ")";
     return;

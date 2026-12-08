@@ -28,8 +28,9 @@ def name_vectors(clip, names):
     return vectors / np.linalg.norm(vectors, axis=1, keepdims=True)
 
 
-def guess_names(image_vectors, text_vectors, logit_scale=100.0):
-    """For every image: index of the best matching name and its probability.
+def guess_names(image_vectors, text_vectors, logit_scale=100.0, top=5):
+    """For every image: the `top` best matching names (as indices into the
+    name list) and their probabilities, best first.
 
     logit_scale is the model's learned temperature; it turns cosine
     similarities (all fairly close together) into a usefully peaked softmax.
@@ -38,5 +39,5 @@ def guess_names(image_vectors, text_vectors, logit_scale=100.0):
     logits -= logits.max(axis=1, keepdims=True)  # avoids overflow in exp
     probs = np.exp(logits)
     probs /= probs.sum(axis=1, keepdims=True)
-    best = probs.argmax(axis=1)
-    return best, probs[np.arange(len(best)), best]
+    best = np.argsort(-probs, axis=1)[:, :top]
+    return best, np.take_along_axis(probs, best, axis=1)

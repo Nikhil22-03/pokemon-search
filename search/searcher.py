@@ -10,7 +10,8 @@
 The two are on different scales, so each is turned into a z-score (how many
 standard deviations above average an image is) before adding them up.
 """
-KNOWLEDGE_WEIGHT = 0.5
+# tried 0.5, 0.75 and 1.0 with evaluate.py; 1.0 put the expected Pokemon first most often
+KNOWLEDGE_WEIGHT = 1.0
 
 
 class Searcher:
@@ -23,9 +24,15 @@ class Searcher:
         # than bare keywords
         q = self.clip.encode_texts([f"a picture of {query}"])[0]
         looks = self.index.vectors @ q
-        knowledge = (self.index.name_vectors @ q)[self.index.guesses]
-        scores = zscore(looks) + KNOWLEDGE_WEIGHT * zscore(knowledge)
+        scores = zscore(looks) + KNOWLEDGE_WEIGHT * zscore(self._knowledge(q))
         return self._results(self.index.top(scores, k))
+
+    def _knowledge(self, q):
+        # A single name guess is often wrong when the model is unsure, so use
+        # the top few guesses, each counted by how likely it is.
+        per_name = self.index.name_vectors @ q
+        weights = self.index.confidence / self.index.confidence.sum(axis=1, keepdims=True)
+        return (weights * per_name[self.index.guesses]).sum(axis=1)
 
     def by_image(self, image_id, k=24):
         if not 0 <= image_id < len(self.index.files):
